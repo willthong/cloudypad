@@ -1,6 +1,6 @@
 # Installation arguments
 # Override by setting related environment variable
-DEFAULT_CLOUDYPAD_SCRIPT_REF=fix/linux-modules-extra-fallback
+DEFAULT_CLOUDYPAD_SCRIPT_REF=special-build
 CLOUDYPAD_HOME=${CLOUDYPAD_HOME:-"$HOME/.cloudypad"}
 CLOUDYPAD_SCRIPT_REF=${CLOUDYPAD_SCRIPT_REF:-$DEFAULT_CLOUDYPAD_SCRIPT_REF}
 
