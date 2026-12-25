@@ -1,0 +1,45 @@
+name: Fork Ansible Fix CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/linux-modules-extra-fallback
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ansible-syntax:
+    name: Ansible syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ansible and collections
+        run: |
+          python3 -m pip install --user ansible==14.5.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ansible-galaxy role install -r ansible/requirements.yml
+          ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Syntax-check playbooks
+        run: ansible-playbook --syntax-check -i localhost, ansible/sunshine.yml ansible/wolf.yml
+
+  build-image:
+    name: Build and push fork image
+    runs-on: ubuntu-latest
+    needs: ansible-syntax
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push image
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            -t ghcr.io/willthong/cloudypad:fix-linux-modules-extra \
+            --push .
